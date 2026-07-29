@@ -1,5 +1,5 @@
-import React from "react";
-import { View, StyleSheet, TouchableOpacity } from "react-native";
+import "./global.css";
+import { View, TouchableOpacity } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -8,10 +8,8 @@ import {
   BottomTabBarButtonProps,
 } from "@react-navigation/bottom-tabs";
 
-// Import Icon bawaan Expo
 import { Ionicons } from "@expo/vector-icons";
 
-// Import Screens & Types
 import { MainScreen } from "./src/screens/HomeScreen";
 import { DetailScreen } from "./src/screens/DetailScreen";
 import { ProfileScreen } from "./src/screens/ProfileScreen";
@@ -20,15 +18,9 @@ import { HomeStackParamList, MainTabParamList } from "./src/types/navigation";
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-// 1. Stack Navigator Khusus Tab Home (Home -> Detail) + Transisi Page
 function HomeStackNavigator() {
   return (
-    <HomeStack.Navigator
-      screenOptions={{
-        // ⚡ ANIMASI TRANSISI HIERARKI NATIVE (Mendorong dari kanan ke kiri)
-        animation: "slide_from_right",
-      }}
-    >
+    <HomeStack.Navigator screenOptions={{ animation: "slide_from_right" }}>
       <HomeStack.Screen
         name="HomeScreen"
         component={MainScreen}
@@ -39,9 +31,10 @@ function HomeStackNavigator() {
         component={DetailScreen}
         options={{
           title: "Project Detail",
-          headerStyle: { backgroundColor: "#4F46E5" },
-          headerTintColor: "#FFFFFF",
-          headerTitleStyle: { fontWeight: "bold" },
+          headerStyle: { backgroundColor: "#FFFFFF" },
+          headerTintColor: "#0F172A",
+          headerTitleStyle: { fontWeight: "800", fontSize: 16 },
+          headerShadowVisible: false,
           headerShown: true,
         }}
       />
@@ -49,7 +42,6 @@ function HomeStackNavigator() {
   );
 }
 
-// 2. Bottom Tab Navigator Utama
 export default function App() {
   return (
     <SafeAreaProvider>
@@ -61,34 +53,30 @@ export default function App() {
             tabBarActiveTintColor: "#4F46E5",
             tabBarInactiveTintColor: "#94A3B8",
 
-            // ⚡ Efek Touch / Feedback saat disentuh di Android & iOS
             tabBarButton: (props: BottomTabBarButtonProps) => (
               <TouchableOpacity {...(props as any)} activeOpacity={0.7} />
             ),
 
-            // 📱 Styling Tab Bar Container (Modern Floating Look)
             tabBarStyle: {
               backgroundColor: "#FFFFFF",
-              borderTopWidth: 0, // Hapus garis tegas default
+              borderTopWidth: 0,
               height: 64,
               paddingBottom: 10,
               paddingTop: 8,
-              elevation: 12, // Shadow halus Android
-              shadowColor: "#0F172A", // Shadow halus iOS
+              elevation: 12,
+              shadowColor: "#0F172A",
               shadowOffset: { width: 0, height: -4 },
               shadowOpacity: 0.06,
               shadowRadius: 10,
             },
 
-            // 🔤 Styling Teks Label Tab
             tabBarLabelStyle: {
               fontSize: 12,
               fontWeight: "700",
               marginTop: 2,
             },
 
-            // 🖼️ Styling Icon Dinamis dengan Soft Pill Highlight
-            tabBarIcon: ({ focused, color, size }) => {
+            tabBarIcon: ({ focused, color }) => {
               let iconName: keyof typeof Ionicons.glyphMap = "home";
 
               if (route.name === "HomeTab") {
@@ -99,7 +87,9 @@ export default function App() {
 
               return (
                 <View
-                  style={[styles.iconContainer, focused && styles.activeIconBg]}
+                  className={`w-14 h-10 rounded-lg items-center justify-center ${
+                    focused ? "bg-indigo-50" : "bg-transparent"
+                  }`}
                 >
                   <Ionicons
                     name={iconName}
@@ -111,14 +101,11 @@ export default function App() {
             },
           })}
         >
-          {/* Tab 1: Home Stack */}
           <Tab.Screen
             name="HomeTab"
             component={HomeStackNavigator}
             options={{ title: "Home" }}
           />
-
-          {/* Tab 2: Profile */}
           <Tab.Screen
             name="ProfileTab"
             component={ProfileScreen}
@@ -129,16 +116,3 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  iconContainer: {
-    width: 88,
-    height: 32,
-    borderRadius: 4,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  activeIconBg: {
-    backgroundColor: "#EEF2FF",
-  },
-});

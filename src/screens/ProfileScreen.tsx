@@ -1,104 +1,173 @@
-import React from 'react';
+import React from "react";
 import {
   View,
   Text,
   Image,
   TouchableOpacity,
-  StyleSheet,
   Alert,
   ScrollView,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import { MainTabParamList } from "../types/navigation";
 
-export function ProfileScreen() {
+type ProfileScreenProps = BottomTabScreenProps<MainTabParamList, "ProfileTab">;
+
+export function ProfileScreen({ navigation }: ProfileScreenProps) {
   const handleLogout = () => {
     Alert.alert(
-      'Konfirmasi Logout',
-      'Apakah Anda yakin ingin keluar dari akun ini?',
+      "Konfirmasi Logout",
+      "Apakah Anda yakin ingin keluar dari akun ini?",
       [
-        { text: 'Batal', style: 'cancel' },
+        { text: "Batal", style: "cancel" },
         {
-          text: 'Keluar',
-          style: 'destructive',
-          onPress: () => console.log('Logged out'),
+          text: "Keluar",
+          style: "destructive",
+          onPress: () => {
+            console.log("Logged out");
+            navigation.navigate("HomeTab");
+          },
         },
       ]
     );
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Custom Header Title */}
-      <View style={styles.headerBar}>
-        <Text style={styles.headerTitle}>Account Profile</Text>
+    <SafeAreaView className="flex-1 bg-slate-50" edges={["top"]}>
+      {/* Header Bar */}
+      <View className="px-5 py-3.5 bg-white border-b border-slate-100 items-center">
+        <Text className="text-base font-extrabold text-slate-900 tracking-tight">
+          Account Profile
+        </Text>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView showsVerticalScrollIndicator={false} className="p-5">
         
-        {/* Profile Info Header Card */}
-        <View style={styles.profileCard}>
-          <View style={styles.avatarWrapper}>
-            <Image
-              source={{
-                uri: 'https://instagram.fcgk4-5.fna.fbcdn.net/v/t51.82787-19/655155215_18125208265570291_3506449532499162179_n.jpg?efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLmRqYW5nby4xMDgwLmMyIn0&_nc_ht=instagram.fcgk4-5.fna.fbcdn.net&_nc_cat=107&_nc_oc=Q6cZ2gHCgPh5q0QCCoYmGbYCUWFxj5bnM-kA71iQHfi1L407ZpIbYvnfWOG3ul4yXGebo6xr70Gwo1VnWKrPy5mNFfGY&_nc_ohc=Qq2xiPbHVAEQ7kNvwEiV_e3&_nc_gid=9uQ0nACyf8h9l0qmEFgNKQ&edm=AP4sbd4BAAAA&ccb=7-5&oh=00_AQAP48id4tGAK1__io_D7AoQ2Ltk6werovo6KCYChBZESQ&oe=6A6D3D55&_nc_sid=7a9f4b',
-              }}
-              style={styles.avatar}
+        {/* 💳 PREMIUM ATM / DEV PASSPORT CARD */}
+        <View className="w-full h-56 bg-slate-900 rounded-3xl p-5 justify-between mb-6 border border-slate-800 shadow-xl shadow-slate-900/40 relative overflow-hidden">
+          
+          {/* Subtle Background Accent Orbs */}
+          <View className="absolute -top-10 -right-10 w-36 h-36 bg-indigo-600/20 rounded-full blur-2xl" />
+          <View className="absolute -bottom-10 -left-10 w-36 h-36 bg-violet-600/20 rounded-full blur-2xl" />
+
+          {/* Card Top Row: Brand & Wireless Icon */}
+          <View className="flex-row justify-between items-center z-10">
+            <View className="flex-row items-center gap-1.5">
+              <View className="w-2 h-2 rounded-full bg-emerald-400" />
+              <Text className="text-slate-300 text-[11px] font-black tracking-[2px]">
+                DEV BLACK CARD
+              </Text>
+            </View>
+            <Ionicons
+              name="wifi-outline"
+              size={20}
+              color="#94A3B8"
+              style={{ transform: [{ rotate: "90deg" }] }}
             />
-            <View style={styles.verifiedBadge}>
-              <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+          </View>
+
+          {/* Card Middle Row: Chip & Avatar Profile */}
+          <View className="flex-row justify-between items-center my-1 z-10">
+            {/* Gold Metallic EMV Chip */}
+            <View className="w-11 h-8 bg-amber-400 rounded-md justify-center px-1 border border-amber-500 shadow-inner">
+              <View className="h-[1px] bg-amber-700 w-full mb-1" />
+              <View className="h-[1px] bg-amber-700 w-full" />
+            </View>
+
+            {/* Profile Avatar */}
+            <View className="relative">
+              <Image
+                source={{
+                  uri: "https://instagram.fcgk4-5.fna.fbcdn.net/v/t51.82787-19/655155215_18125208265570291_3506449532499162179_n.jpg?efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLmRqYW5nby4xMDgwLmMyIn0&_nc_ht=instagram.fcgk4-5.fna.fbcdn.net&_nc_cat=107&_nc_oc=Q6cZ2gHCgPh5q0QCCoYmGbYCUWFxj5bnM-kA71iQHfi1L407ZpIbYvnfWOG3ul4yXGebo6xr70Gwo1VnWKrPy5mNFfGY&_nc_ohc=Qq2xiPbHVAEQ7kNvwEiV_e3&_nc_gid=9uQ0nACyf8h9l0qmEFgNKQ&edm=AP4sbd4BAAAA&ccb=7-5&oh=00_AQAP48id4tGAK1__io_D7AoQ2Ltk6werovo6KCYChBZESQ&oe=6A6D3D55&_nc_sid=7a9f4b",
+                }}
+                className="w-14 h-14 rounded-2xl border-2 border-indigo-500"
+              />
+              <View className="absolute -bottom-1 -right-1 bg-indigo-600 w-4 h-4 rounded-full items-center justify-center border border-white">
+                <Ionicons name="checkmark" size={8} color="#FFFFFF" />
+              </View>
             </View>
           </View>
 
-          <Text style={styles.nameText}>Andre Javascript</Text>
-          <Text style={styles.roleText}>Full Stack Developer</Text>
-          <Text style={styles.bioText}>Membantu anda membuat aplikasi yang anda butuhkan</Text>
+          {/* Card Number / ID */}
+          <Text className="text-white text-lg font-bold tracking-[3px] my-0.5 z-10">
+            089 9999 9367
+          </Text>
+
+          {/* Card Bottom Row: Holder Name & Details */}
+          <View className="flex-row justify-between items-end z-10">
+            <View>
+              <Text className="text-slate-400 text-[8px] font-bold tracking-widest uppercase mb-0.5">
+                CARD HOLDER
+              </Text>
+              <Text className="text-white text-xs font-black tracking-wider uppercase">
+                ANDRE JAVASCRIPT
+              </Text>
+            </View>
+
+            <View className="items-end">
+              <Text className="text-slate-400 text-[8px] font-bold tracking-widest uppercase mb-0.5">
+                ROLE
+              </Text>
+              <Text className="text-indigo-400 text-xs font-bold uppercase">
+                FULL STACK DEV
+              </Text>
+            </View>
+          </View>
         </View>
 
-        {/* Menu Section */}
-        <View style={styles.sectionContainer}>
-          <Text style={styles.sectionHeader}>Preferences</Text>
-          
-          <View style={styles.menuCard}>
-            <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
-              <View style={[styles.menuIconBg, { backgroundColor: '#EEF2FF' }]}>
+        {/* Preferences Section */}
+        <View className="mb-5">
+          <Text className="text-[11px] font-bold text-slate-400 tracking-wider uppercase mb-2 ml-1">
+            Preferences
+          </Text>
+
+          <View className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+            <TouchableOpacity className="flex-row items-center p-3.5" activeOpacity={0.7}>
+              <View className="w-9 h-9 rounded-xl bg-indigo-50 items-center justify-center mr-3">
                 <Ionicons name="person-outline" size={18} color="#4F46E5" />
               </View>
-              <Text style={styles.menuText}>Edit Profile</Text>
+              <Text className="flex-1 text-sm font-semibold text-slate-800">
+                Edit Profile
+              </Text>
               <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </TouchableOpacity>
 
-            <View style={styles.divider} />
+            <View className="h-[1px] bg-slate-50 ml-16" />
 
-            <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
-              <View style={[styles.menuIconBg, { backgroundColor: '#F0FDF4' }]}>
+            <TouchableOpacity className="flex-row items-center p-3.5" activeOpacity={0.7}>
+              <View className="w-9 h-9 rounded-xl bg-emerald-50 items-center justify-center mr-3">
                 <Ionicons name="notifications-outline" size={18} color="#16A34A" />
               </View>
-              <Text style={styles.menuText}>Notifications</Text>
+              <Text className="flex-1 text-sm font-semibold text-slate-800">
+                Notifications
+              </Text>
               <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </TouchableOpacity>
 
-            <View style={styles.divider} />
+            <View className="h-[1px] bg-slate-50 ml-16" />
 
-            <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
-              <View style={[styles.menuIconBg, { backgroundColor: '#FEF3C7' }]}>
+            <TouchableOpacity className="flex-row items-center p-3.5" activeOpacity={0.7}>
+              <View className="w-9 h-9 rounded-xl bg-amber-50 items-center justify-center mr-3">
                 <Ionicons name="shield-checkmark-outline" size={18} color="#D97706" />
               </View>
-              <Text style={styles.menuText}>Security & Privacy</Text>
+              <Text className="flex-1 text-sm font-semibold text-slate-800">
+                Security & Privacy
+              </Text>
               <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Logout Section */}
-        <View style={styles.sectionContainer}>
+        <View className="mb-10">
           <TouchableOpacity
-            style={styles.logoutButton}
+            className="flex-row bg-red-100 py-3.5 rounded-xl items-center justify-center border border-red-200"
             activeOpacity={0.8}
             onPress={handleLogout}
           >
-            <Ionicons name="log-out-outline" size={20} color="#EF4444" style={{ marginRight: 8 }} />
-            <Text style={styles.logoutButtonText}>Log Out</Text>
+            <Ionicons name="log-out-outline" size={20} color="#EF4444" className="mr-2" />
+            <Text className="text-red-500 font-bold text-sm">Log Out</Text>
           </TouchableOpacity>
         </View>
 
@@ -106,147 +175,3 @@ export function ProfileScreen() {
     </SafeAreaView>
   );
 }
-
-// 🎨 MODERN PROFILE STYLES
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC', // Neutral Slate Light Background
-  },
-  headerBar: {
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    backgroundColor: '#F1F5F9',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#0F172A',
-    letterSpacing: -0.3,
-  },
-  scrollContent: {
-    padding: 20,
-  },
-
-  // Profile Header Card
-  profileCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 24,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#F1F5F9',
-    marginBottom: 20,
-    elevation: 2,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-  },
-  avatarWrapper: {
-    position: 'relative',
-    marginBottom: 12,
-  },
-  avatar: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-  },
-  verifiedBadge: {
-    position: 'absolute',
-    bottom: 2,
-    right: 2,
-    backgroundColor: '#4F46E5',
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-  },
-  nameText: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#0F172A',
-    marginBottom: 2,
-  },
-  roleText: {
-    fontSize: 13,
-    color: '#4F46E5',
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  bioText: {
-    fontSize: 13,
-    color: '#64748B',
-    textAlign: 'center',
-    lineHeight: 18,
-    paddingHorizontal: 12,
-  },
-
-  // Menu List Section
-  sectionContainer: {
-    marginBottom: 20,
-  },
-  sectionHeader: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#94A3B8',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-    marginLeft: 4,
-  },
-  menuCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#F1F5F9',
-    overflow: 'hidden',
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-  },
-  menuIconBg: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  menuText: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#1E293B',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#F8FAFC',
-    marginLeft: 62,
-  },
-
-  // Logout Button
-  logoutButton: {
-    flexDirection: 'row',
-    backgroundColor: '#FEE2E2', // Soft Red Background
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#FCA5A5',
-  },
-  logoutButtonText: {
-    color: '#EF4444',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-});
