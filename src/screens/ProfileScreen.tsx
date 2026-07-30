@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react"; // 👈 1. Ditambahkan useContext
 import {
   View,
   Text,
@@ -12,9 +12,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import { MainTabParamList } from "../types/navigation";
 
+import { AuthContext } from "../../App"; // 👈 2. Ditambahkan import AuthContext
+
 type ProfileScreenProps = BottomTabScreenProps<MainTabParamList, "ProfileTab">;
 
 export function ProfileScreen({ navigation }: ProfileScreenProps) {
+  const { signOut } = useContext(AuthContext);
+
   const handleLogout = () => {
     Alert.alert(
       "Konfirmasi Logout",
@@ -24,9 +28,12 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
         {
           text: "Keluar",
           style: "destructive",
-          onPress: () => {
-            console.log("Logged out");
-            navigation.navigate("HomeTab");
+          onPress: async () => {
+            try {
+              await signOut();
+            } catch (error) {
+              console.error("Error logging out: ", error);
+            }
           },
         },
       ]
@@ -43,10 +50,8 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} className="p-5">
-        
-        {/* 💳 PREMIUM ATM / DEV PASSPORT CARD */}
+        {/* PREMIUM ATM / DEV PASSPORT CARD */}
         <View className="w-full h-56 bg-slate-900 rounded-3xl p-5 justify-between mb-6 border border-slate-800 shadow-xl shadow-slate-900/40 relative overflow-hidden">
-          
           {/* Subtle Background Accent Orbs */}
           <View className="absolute -top-10 -right-10 w-36 h-36 bg-indigo-600/20 rounded-full blur-2xl" />
           <View className="absolute -bottom-10 -left-10 w-36 h-36 bg-violet-600/20 rounded-full blur-2xl" />
@@ -123,7 +128,10 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
           </Text>
 
           <View className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-            <TouchableOpacity className="flex-row items-center p-3.5" activeOpacity={0.7}>
+            <TouchableOpacity
+              className="flex-row items-center p-3.5"
+              activeOpacity={0.7}
+            >
               <View className="w-9 h-9 rounded-xl bg-indigo-50 items-center justify-center mr-3">
                 <Ionicons name="person-outline" size={18} color="#4F46E5" />
               </View>
@@ -135,9 +143,16 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
 
             <View className="h-[1px] bg-slate-50 ml-16" />
 
-            <TouchableOpacity className="flex-row items-center p-3.5" activeOpacity={0.7}>
+            <TouchableOpacity
+              className="flex-row items-center p-3.5"
+              activeOpacity={0.7}
+            >
               <View className="w-9 h-9 rounded-xl bg-emerald-50 items-center justify-center mr-3">
-                <Ionicons name="notifications-outline" size={18} color="#16A34A" />
+                <Ionicons
+                  name="notifications-outline"
+                  size={18}
+                  color="#16A34A"
+                />
               </View>
               <Text className="flex-1 text-sm font-semibold text-slate-800">
                 Notifications
@@ -147,9 +162,16 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
 
             <View className="h-[1px] bg-slate-50 ml-16" />
 
-            <TouchableOpacity className="flex-row items-center p-3.5" activeOpacity={0.7}>
+            <TouchableOpacity
+              className="flex-row items-center p-3.5"
+              activeOpacity={0.7}
+            >
               <View className="w-9 h-9 rounded-xl bg-amber-50 items-center justify-center mr-3">
-                <Ionicons name="shield-checkmark-outline" size={18} color="#D97706" />
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={18}
+                  color="#D97706"
+                />
               </View>
               <Text className="flex-1 text-sm font-semibold text-slate-800">
                 Security & Privacy
@@ -166,11 +188,15 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
             activeOpacity={0.8}
             onPress={handleLogout}
           >
-            <Ionicons name="log-out-outline" size={20} color="#EF4444" className="mr-2" />
+            <Ionicons
+              name="log-out-outline"
+              size={20}
+              color="#EF4444"
+              className="mr-2"
+            />
             <Text className="text-red-500 font-bold text-sm">Log Out</Text>
           </TouchableOpacity>
         </View>
-
       </ScrollView>
     </SafeAreaView>
   );

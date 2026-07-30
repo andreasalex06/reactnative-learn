@@ -1,19 +1,25 @@
-export interface ProjectItem {
+export type ProjectItem = {
   id: string;
   title: string;
   techStack: string;
   description: string;
   imageUrl: string;
-}
+};
 
-// Param list khusus Stack Navigator (Home -> Detail)
+// 1. Param List untuk Home Stack
 export type HomeStackParamList = {
   HomeScreen: undefined;
   DetailScreen: { item: ProjectItem };
 };
 
-// Param list khusus Bottom Tab
+// 2. Param List untuk Bottom Tab
 export type MainTabParamList = {
   HomeTab: undefined;
   ProfileTab: undefined;
+};
+
+// 3. Param List untuk Root Stack (Auth vs MainApp)
+export type RootStackParamList = {
+  Login: undefined;
+  MainApp: undefined;
 };

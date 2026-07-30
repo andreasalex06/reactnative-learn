@@ -1,161 +1,185 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
   FlatList,
-  Image,
+  ActivityIndicator,
+  Alert,
   TouchableOpacity,
-  StatusBar,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
-import { HomeStackParamList, ProjectItem } from "../types/navigation";
+import * as SecureStore from "expo-secure-store";
+import { api } from "../config/api";
 
-const PROJECTS_DATA: ProjectItem[] = [
-  {
-    id: "1",
-    title: "Mobile Banking App",
-    techStack: "React Native • TypeScript • Redux",
-    description: "Aplikasi keuangan modern dengan fitur transfer, QRIS, dan analitik pengeluaran harian.",
-    imageUrl: "https://i.pinimg.com/vwebp/736x/a4/8a/eb/a48aebe48f7089634560c657ed8c79ef.webp",
-  },
-  {
-    id: "2",
-    title: "E-Commerce Dashboard",
-    techStack: "React.js • Express.js • Node.js",
-    description: "Dashboard admin untuk mengelola stok barang, transaksi pelanggan, dan laporan penjualan.",
-    imageUrl: "https://i.pinimg.com/1200x/d9/8e/91/d98e912482b25befe9c7848e712c709b.jpg",
-  },
-  {
-    id: "3",
-    title: "Food Delivery UI Kit",
-    techStack: "React Native • Expo • Flexbox",
-    description: "Slicing tampilan aplikasi pemesanan makanan dengan animasi dan tema dark mode.",
-    imageUrl: "https://i.pinimg.com/vwebp/1200x/91/2d/d8/912dd806781c60ea9e7ca2020ecff477.webp",
-  },
-  {
-    id: "4",
-    title: "Crypto Wallet App",
-    techStack: "React Native • Web3 • Node.js",
-    description: "Aplikasi dompet kripto interaktif dengan grafik harga real-time.",
-    imageUrl: "https://i.pinimg.com/vwebp/736x/a4/8a/eb/a48aebe48f7089634560c657ed8c79ef.webp",
-  },
-];
+const BASE_URL = "http://192.168.1.12:3000";
 
-type HomeScreenProps = NativeStackScreenProps<HomeStackParamList, "HomeScreen">;
+export function MainScreen({ navigation }: any) {
+  const [products, setProducts] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
-export function MainScreen({ navigation }: HomeScreenProps) {
-  const renderProjectCard = ({ item }: { item: ProjectItem }) => (
-    <TouchableOpacity
-      className="flex-row bg-white rounded-2xl p-3 mt-3 shadow-sm border border-slate-100"
-      activeOpacity={0.7}
-      onPress={() => navigation.navigate("DetailScreen", { item })}
-    >
-      <Image source={{ uri: item.imageUrl }} className="w-20 h-20 rounded-xl" />
-      <View className="flex-1 ml-3 justify-center">
-        <Text className="text-sm font-bold text-slate-900">{item.title}</Text>
-        <Text className="text-[11px] text-indigo-600 font-semibold my-0.5">
-          {item.techStack}
-        </Text>
-        <Text className="text-xs text-slate-500" numberOfLines={2}>
-          {item.description}
-        </Text>
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    try {
+      const token = await SecureStore.getItemAsync("userToken");
+      const response = await api.get("/products", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setProducts(response.data.data);
+    } catch (error: any) {
+      console.log("Fetch Error: ", error);
+      Alert.alert(
+        "Access Denied",
+        error.response?.data?.message || "Failed to get data",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await fetchProducts();
+    setIsRefreshing(false);
+  };
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 justify-center items-center bg-white">
+        <ActivityIndicator size="large" color="#4F46E5" />
       </View>
-    </TouchableOpacity>
-  );
+    );
+  }
 
-  const renderProfileHeader = () => (
-    <View className="items-center pt-4 pb-2 w-full">
-      <View className="w-full h-52 bg-indigo-950 rounded-2xl p-5 justify-between mb-5 shadow-lg shadow-indigo-500/30 border border-indigo-800">
-        <View className="flex-row justify-between items-center">
-          <Text className="text-indigo-200 text-xs font-extrabold tracking-widest">
-            DEV PASSPORT
+  // 🎨 KOMPONEN HERO BANNER & HEADER LIST
+  const renderHeader = () => (
+    <View className="mb-6">
+      {/* 1. Header Top Bar */}
+      <View className="flex-row justify-between items-center mb-4">
+        <View>
+          <Text className="text-xl font-black text-slate-900">
+            Dev Store Market
           </Text>
+        </View>
+        <TouchableOpacity className="w-10 h-10 bg-indigo-50 rounded-xl items-center justify-center border border-indigo-100">
+          <Ionicons name="cart-outline" size={22} color="#4F46E5" />
+        </TouchableOpacity>
+      </View>
+
+      {/* 2. Hero Banner Promo (Tinggi & Ukuran Tetap Presisi) */}
+      <View className="w-full bg-indigo-600 rounded-3xl p-5 relative overflow-hidden shadow-lg shadow-indigo-500/30">
+        {/* Background Ornamen & Icon Transparan */}
+        <View className="absolute -top-10 -right-10 w-36 h-36 bg-white/10 rounded-full blur-xl" />
+        <View className="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-400/20 rounded-full blur-xl" />
+        <View className="absolute right-3 bottom-2 opacity-90 z-0">
           <Ionicons
-            name="wifi-outline"
-            size={22}
-            color="#A5B4FC"
-            style={{ transform: [{ rotate: "90deg" }] }}
+            name="bag-handle"
+            size={110}
+            color="rgba(255,255,255,0.2)"
           />
         </View>
 
-        <View className="flex-row justify-between items-center my-1">
-          <View className="w-10 h-8 bg-yellow-400 rounded-md justify-center px-1 border border-yellow-500">
-            <View className="h-[1px] bg-yellow-600 w-full" />
-          </View>
-          <Image
-            source={{
-              uri: "https://instagram.fcgk4-5.fna.fbcdn.net/v/t51.82787-19/655155215_18125208265570291_3506449532499162179_n.jpg?efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLmRqYW5nby4xMDgwLmMyIn0&_nc_ht=instagram.fcgk4-5.fna.fbcdn.net&_nc_cat=107&_nc_oc=Q6cZ2gHCgPh5q0QCCoYmGbYCUWFxj5bnM-kA71iQHfi1L407ZpIbYvnfWOG3ul4yXGebo6xr70Gwo1VnWKrPy5mNFfGY&_nc_ohc=Qq2xiPbHVAEQ7kNvwEiV_e3&_nc_gid=9uQ0nACyf8h9l0qmEFgNKQ&edm=AP4sbd4BAAAA&ccb=7-5&oh=00_AQAP48id4tGAK1__io_D7AoQ2Ltk6werovo6KCYChBZESQ&oe=6A6D3D55&_nc_sid=7a9f4b",
-            }}
-            className="w-16 h-16 rounded-3xl border-2 border-indigo-400"
-          />
+        {/* Badge Promo */}
+        <View className="bg-white/20 self-start px-2.5 py-1 rounded-full mb-2 border border-white/20 z-10">
+          <Text className="text-white text-[10px] font-bold tracking-widest uppercase">
+            Promo Spesial
+          </Text>
         </View>
 
-        <Text className="text-slate-50 text-[17px] font-bold tracking-[3px] my-1">
-          089 9999 9367
-        </Text>
+        {/* Text Judul & Deskripsi */}
+        <View className="w-2/3 z-10">
+          <Text className="text-white text-2xl font-black leading-tight mb-1">
+            Diskon Hingga 50%
+          </Text>
+          <Text className="text-indigo-100 text-xs mb-4">
+            Dapatkan gadget & produk tech impianmu dengan harga terbaik hari
+            ini!
+          </Text>
+        </View>
 
-        <View className="flex-row justify-between items-end">
-          <View>
-            <Text className="text-slate-400 text-[9px] font-bold tracking-wider mb-0.5">
-              CARD HOLDER
+        {/* 🔑 BARIS BOTTOM BANNER (Tombol Ditempatkan di Kanan) */}
+        <View className="flex-row justify-end items-center z-10">
+          <TouchableOpacity
+            activeOpacity={0.8}
+            className="bg-white px-4 py-2.5 rounded-xl shadow-sm"
+          >
+            <Text className="text-indigo-600 font-extrabold text-xs">
+              Belanja Sekarang
             </Text>
-            <Text className="text-white text-xs font-extrabold tracking-wider">
-              ANDRE JAVASCRIPT
-            </Text>
-          </View>
-
-          <View className="items-end">
-            <Text className="text-slate-400 text-[9px] font-bold tracking-wider mb-0.5">
-              ROLE / STACK
-            </Text>
-            <Text className="text-indigo-400 text-xs font-bold">
-              FULL STACK DEV
-            </Text>
-          </View>
+          </TouchableOpacity>
         </View>
       </View>
 
-      {/* Action Buttons */}
-      <View className="flex-row w-full gap-3 mb-5">
-        <TouchableOpacity
-          className="flex-1 flex-row bg-indigo-600 py-3 rounded-xl items-center justify-center shadow-sm"
-          activeOpacity={0.8}
-        >
-          <Ionicons name="briefcase-outline" size={16} color="#FFFFFF" className="mr-1.5" />
-          <Text className="text-white font-bold text-sm">Hire Me</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          className="flex-1 flex-row bg-indigo-50 py-3 rounded-xl items-center justify-center border border-indigo-100"
-          activeOpacity={0.8}
-        >
-          <Ionicons name="chatbubble-ellipses-outline" size={16} color="#4F46E5" className="mr-1.5" />
-          <Text className="text-indigo-600 font-bold text-sm">Contact</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Section Title */}
-      <View className="w-full items-start mt-2">
-        <Text className="text-lg font-extrabold text-slate-900">
-          Featured Projects
+      {/* 3. Judul Section Produk */}
+      <View className="flex-row justify-between items-center mt-6 mb-2">
+        <Text className="text-lg font-bold text-slate-900">Store Products</Text>
+        <Text className="text-xs font-bold text-indigo-600">
+          Lihat Semua ({products.length})
         </Text>
       </View>
     </View>
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50">
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" translucent={false} />
-
+    <SafeAreaView className="flex-1 bg-[#F9FAFB] px-4 pt-2">
       <FlatList
-        data={PROJECTS_DATA}
-        renderItem={renderProjectCard}
-        keyExtractor={(item) => item.id}
-        ListHeaderComponent={renderProfileHeader}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
+        data={products}
+        keyExtractor={(item) => item.id.toString()}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 100 }}
+        refreshing={isRefreshing}
+        onRefresh={handleRefresh}
+
+        ListHeaderComponent={renderHeader}
+
+        renderItem={({ item }) => {
+          const imageUrl = item.image
+            ? `${BASE_URL}/uploads/${item.image}`
+            : null;
+
+          return (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => navigation.navigate("Detail", { item })}
+              className="bg-white p-4 rounded-2xl mb-3.5 shadow-sm border border-slate-100 flex-row items-center"
+            >
+              {imageUrl ? (
+                <Image
+                  source={{ uri: imageUrl }}
+                  className="w-20 h-20 rounded-xl mr-3.5 bg-slate-100"
+                  resizeMode="cover"
+                />
+              ) : (
+                <View className="w-20 h-20 rounded-xl mr-3.5 bg-slate-100 items-center justify-center">
+                  <Ionicons name="image-outline" size={24} color="#94A3B8" />
+                </View>
+              )}
+
+              <View className="flex-1">
+                <Text
+                  className="text-base font-bold text-slate-800 mb-1"
+                  numberOfLines={1}
+                >
+                  {item.name}
+                </Text>
+                <Text className="text-emerald-600 font-extrabold text-sm mb-1">
+                  Rp {Number(item.price).toLocaleString("id-ID")}
+                </Text>
+                <Text className="text-slate-400 text-xs" numberOfLines={2}>
+                  {item.description}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        }}
       />
     </SafeAreaView>
   );
